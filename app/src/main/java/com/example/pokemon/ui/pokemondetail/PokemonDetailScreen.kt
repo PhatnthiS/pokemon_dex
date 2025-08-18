@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +55,8 @@ import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import com.example.pokemon.domain.model.PokemonDetail
+import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonTypeSlot
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
@@ -67,6 +72,7 @@ fun PokemonDetailScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
+    val pagerState = rememberPagerState(pageCount = { 2 })
 
     LaunchedEffect(pokemonId) {
         viewModel.loadPokemonDetail(pokemonId)
@@ -152,72 +158,61 @@ fun PokemonDetailScreen(
                                 secondaryColor,
                             )
 
-                        // Rounded container content
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    color = Color.Transparent.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(24.dp)
-                                )
-                                .border(
-                                    width = 2.dp,
-                                    color = primaryColor,
-                                    shape = RoundedCornerShape(24.dp)
-                                )
-                                .padding(bottom = 48.dp)
-
-                        ) {
-                            // Column content
-                            Column(
+                            // Rounded container content
+                            Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(24.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                                ) {
-                                    Text(
-                                        text = specie.flavorText.replace("\n", ""),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = Color.White,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .padding(top = 48.dp)
+                                    .background(
+                                        color = Color.Transparent.copy(alpha = 0.1f),
+                                        shape = RoundedCornerShape(24.dp)
                                     )
+                                    .border(
+                                        width = 2.dp,
+                                        color = primaryColor,
+                                        shape = RoundedCornerShape(24.dp)
+                                    )
+                                    .padding(bottom = 48.dp)
+                            ) {
 
-                                    // Type Info
-                                    PokemonTypeInfo(pokemon.exp, pokemon.types)
-                                }
+                                // Column content
+                                HorizontalPager(
+                                    state = pagerState, modifier = Modifier
+                                        .fillMaxSize()
+                                ) { page ->
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .verticalScroll(rememberScrollState())
+                                    ) {
+                                        when (page) {
+                                            0 -> {
+                                                PokemonInfoPage(
+                                                    pokemon = pokemon,
+                                                    specie = specie,
+                                                    primaryColor = primaryColor
+                                                )
+                                            }
 
-                                Spacer(modifier = Modifier.height(24.dp))
+                                            1 -> {
+                                                PokemonInfoPage(
+                                                    pokemon = pokemon,
+                                                    specie = specie,
+                                                    primaryColor = Color.Red
+                                                )
+                                            }
+                                        }
+                                    }
 
-                                // Information
-                                PokemonInfoRow(
-                                    height = pokemon.height,
-                                    weight = pokemon.weight,
-                                    habitat = specie.habitat,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                Text(
-                                    text = "STAT",
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                // Stat
-                                pokemon.stats.forEach { stat ->
-                                    StatRow(stat.name, stat.value, primaryColor)
                                 }
                             }
                         }
                     }
+                    PagerIndicator(
+                        pagerState,
+                        pagerState.pageCount,
+                        primaryColor,
+                        primaryColor.copy(alpha = 0.3f)
+                    )
                 }
             }
         }
@@ -285,6 +280,98 @@ fun PokemonNameBanner(
     }
 }
 
+@Composable
+fun PokemonInfoPage(
+    pokemon: PokemonDetail,
+    specie: PokemonSpecies,
+    primaryColor: Color
+) {
+
+    Column(
+        modifier = Modifier
+            .padding(24.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = specie.flavorText.replace("\n", ""),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 48.dp)
+            )
+
+            // Type Info
+            PokemonTypeInfo(pokemon.exp, pokemon.types)
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Information
+        PokemonInfoRow(
+            height = pokemon.height,
+            weight = pokemon.weight,
+            habitat = specie.habitat,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "STAT",
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            color = Color.White
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Stat
+        pokemon.stats.forEach { stat ->
+            StatRow(stat.name, stat.value, primaryColor)
+        }
+
+    }
+}
+
+
+@Composable
+fun PokemonAbilityPage(
+    pokemon: PokemonDetail,
+    specie: PokemonSpecies,
+) {
+    Text("Empty Page", color = Color.White)
+}
+
+@Composable
+fun PagerIndicator(
+    pagerState: PagerState,
+    pageCount: Int,
+    activeColor: Color = Color.Yellow,
+    inactiveColor: Color = Color.Black
+) {
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .zIndex(1f)
+            .background(Color.Transparent)
+    ) {
+        repeat(pageCount) { index ->
+            val color = if (pagerState.currentPage == index) activeColor else inactiveColor
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .padding(4.dp)
+                    .background(color, shape = CircleShape)
+            )
+        }
+    }
+
+}
 
 @Composable
 fun PokemonTypeInfo(
