@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -114,10 +115,9 @@ fun PokemonDetailScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        .padding(top = 48.dp),
+                    verticalArrangement = Arrangement.spacedBy((-48).dp)
                 ) {
-                    Spacer(modifier = Modifier.height(48.dp))
-
                     // Image
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -142,13 +142,15 @@ fun PokemonDetailScreen(
 //                            .padding(end = 36.dp),
 //                        onClick = {})
 
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy((-48).dp),
-                    ) {
-                        // Name
-                        PokemonNameBanner(pokemon.name, primaryColor, secondaryColor)
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                        ) {
+                            // Name
+                            PokemonNameBanner(
+                                pokemon.name,
+                                primaryColor,
+                                secondaryColor,
+                            )
 
                         // Rounded container content
                         Box(
@@ -254,6 +256,7 @@ fun PokemonNameBanner(
 ) {
     Box(
         modifier = Modifier
+            .offset(y = 48.dp)
             .background(
                 color = primaryColor,
                 shape = RoundedCornerShape(
