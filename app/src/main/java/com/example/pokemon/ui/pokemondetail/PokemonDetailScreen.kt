@@ -167,11 +167,12 @@ fun PokemonDetailScreen(
                                         shape = RoundedCornerShape(24.dp)
                                     )
                                     .border(
-                                        width = 2.dp,
-                                        color = primaryColor,
-                                        shape = RoundedCornerShape(24.dp)
+                                        width = 5.dp,
+                                        brush = Brush.verticalGradient(
+                                            colors = listOf(primaryColor, Color.Transparent)
+                                        ),
+                                        shape = RoundedCornerShape(24.dp),
                                     )
-                                    .padding(bottom = 48.dp)
                             ) {
 
                                 // Column content
