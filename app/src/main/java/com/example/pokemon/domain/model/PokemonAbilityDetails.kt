@@ -1,6 +1,7 @@
 package com.example.pokemon.domain.model
 
-data class PokemonAbilities(
+data class PokemonAbilityDetails(
+    val name: String,
     val effectEntries: List<PokemonEffectEntry>,
     val flavorText: List<PokemonFlavorText>
 )

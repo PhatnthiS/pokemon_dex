@@ -7,6 +7,8 @@ import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.utils.getIdFromUrl
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -27,7 +29,11 @@ class PokemonDetailViewModel(
             try {
                 val detail = getPokemonDetailUseCase(id)
                 val specie = getPokemonSpeciesUseCase(getIdFromUrl(detail.species.url))
-                val ability = getPokemonAbilityUseCase(getIdFromUrl(detail.species.url))
+
+                val abilityUrl = detail.abilities.map { it.ability.url }
+                val ability = abilityUrl.map { url ->
+                    async { getPokemonAbilityUseCase(getIdFromUrl(url)) }
+                }.awaitAll()
 
                 _uiState.value = PokemonDetailUiState.Success(detail, specie, ability)
             } catch (e: Exception) {

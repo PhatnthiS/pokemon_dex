@@ -2,7 +2,7 @@ package com.example.pokemon.data.repository
 
 import com.example.pokemon.data.remote.PokemonApiService
 import com.example.pokemon.domain.model.Pokemon
-import com.example.pokemon.domain.model.PokemonAbilities
+import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
@@ -101,9 +101,10 @@ class PokemonRepository(private val api: PokemonApiService) {
 
     }
 
-    suspend fun getPokemonAbilities(id: String): PokemonAbilities {
+    suspend fun getPokemonAbilities(id: String): PokemonAbilityDetails {
         val abilitiesResponse = api.getPokemonAbilities(id)
-        return PokemonAbilities(
+        return PokemonAbilityDetails(
+            name = abilitiesResponse.name,
             effectEntries = abilitiesResponse.effectEntries.map { effectEntry ->
                 PokemonEffectEntry(
                     effect = effectEntry.effect,

@@ -2,6 +2,7 @@ package com.example.pokemon.ui.pokemondetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,7 +62,7 @@ import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
-import com.example.pokemon.domain.model.PokemonAbilities
+import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonName
@@ -397,15 +399,19 @@ fun PokemonInfoPage(
 @Composable
 fun PokemonAbilityPage(
     abilities: List<PokemonAbility>,
-    abilityDetails: PokemonAbilities
+    abilityDetails: List<PokemonAbilityDetails>,
 ) {
+    var selectedAbility by remember { mutableStateOf(abilities.first().ability.name) }
+    val selectedAbilityDetail =
+        abilityDetails.find { it.name == selectedAbility } ?: abilityDetails.first()
+
     Column(
         modifier = Modifier
             .padding(24.dp)
     ) {
 
         Text(
-            text = getEnglishFlavorText(abilityDetails.flavorText),
+            text = getEnglishFlavorText(selectedAbilityDetail.flavorText),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
             modifier = Modifier
@@ -413,7 +419,7 @@ fun PokemonAbilityPage(
                 .padding(top = 48.dp)
         )
         Text(
-            text = getEnglishEffectText(abilityDetails.effectEntries, false),
+            text = getEnglishEffectText(selectedAbilityDetail.effectEntries, false),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
             modifier = Modifier
@@ -421,7 +427,7 @@ fun PokemonAbilityPage(
                 .padding(top = 48.dp)
         )
         Text(
-            text = getEnglishEffectText(abilityDetails.effectEntries, true),
+            text = getEnglishEffectText(selectedAbilityDetail.effectEntries, true),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
             modifier = Modifier
@@ -429,12 +435,17 @@ fun PokemonAbilityPage(
                 .padding(top = 48.dp)
         )
 
-        AbilityInfo(abilities)
+        AbilityInfo(
+            abilities = abilities,
+            onClick = { name ->
+            selectedAbility = name
+        })
     }
 }
 
 @Composable
 fun AbilityInfo(
+    onClick: (String) -> Unit,
     abilities: List<PokemonAbility>
 ) {
     Row(
@@ -456,6 +467,7 @@ fun AbilityInfo(
                     .clip(RoundedCornerShape(16.dp))
                     .background(backgroundColor)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .clickable { onClick(info.name) }
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
