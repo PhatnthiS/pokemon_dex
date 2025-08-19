@@ -50,11 +50,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonTypeSlot
@@ -195,10 +197,8 @@ fun PokemonDetailScreen(
                                             }
 
                                             1 -> {
-                                                PokemonInfoPage(
-                                                    pokemon = pokemon,
-                                                    specie = specie,
-                                                    primaryColor = Color.Red
+                                                PokemonAbilityPage(
+                                                    pokemon.abilities,
                                                 )
                                             }
                                         }
@@ -340,11 +340,59 @@ fun PokemonInfoPage(
 
 @Composable
 fun PokemonAbilityPage(
-    pokemon: PokemonDetail,
-    specie: PokemonSpecies,
+    abilities: List<PokemonAbility>,
 ) {
-    Text("Empty Page", color = Color.White)
+    Column(
+        modifier = Modifier
+            .padding(24.dp)
+    ){
+        AbilityInfo(abilities)
+    }
 }
+
+@Composable
+fun AbilityInfo(
+    abilities: List<PokemonAbility>
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        abilities.forEach { (info, isHidden) ->
+
+            val activeColor = Color(0xFF81D4FA) // Blue for normal
+            val disabledColor = Color(0xFFB0BEC5) // Grey for hidden/disabled
+
+            val backgroundColor = if (isHidden) disabledColor else activeColor
+            val textAlpha = if (isHidden) 0.5f else 1f
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(backgroundColor)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = if (isHidden) "Hidden (Locked)" else "Ability",
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = textAlpha)
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = info.name.replaceFirstChar { it.uppercase() },
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = textAlpha)
+                    )
+                }
+            }
+        }
+    }
+}
+
 
 @Composable
 fun PagerIndicator(

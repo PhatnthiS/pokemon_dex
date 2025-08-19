@@ -2,6 +2,7 @@ package com.example.pokemon.data.repository
 
 import com.example.pokemon.data.remote.PokemonApiService
 import com.example.pokemon.domain.model.Pokemon
+import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonSpecies
@@ -51,13 +52,25 @@ class PokemonRepository(private val api: PokemonApiService) {
             stats = detailResponse.stats.map {
                 PokemonStat(name = getDisplayStat(it.stat.name), value = it.baseStat)
             },
-            exp = detailResponse.exp
+            exp = detailResponse.exp,
+            abilities = detailResponse.abilities.map { ability ->
+                PokemonAbility(
+                    ability = PokemonCommonInfo(
+                        name = ability.ability.name,
+                        url = ability.ability.url
+                    ),
+                    isHidden = ability.isHidden
+                )
+            }
         )
     }
 
     suspend fun getPokemonSpecies(id: String): PokemonSpecies {
         val speciesResponse = api.getPokemonSpecies(id)
-        return PokemonSpecies(flavorText = speciesResponse.flavorText.first().text, habitat = speciesResponse.habitat?.name)
+        return PokemonSpecies(
+            flavorText = speciesResponse.flavorText.first().text,
+            habitat = speciesResponse.habitat?.name
+        )
 
     }
 }

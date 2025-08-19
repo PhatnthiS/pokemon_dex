@@ -9,4 +9,5 @@ data class PokemonDetail(
     val types: List<PokemonTypeSlot>,
     val stats: List<PokemonStat>,
     val exp: Int,
+    val abilities: List<PokemonAbility>
 )

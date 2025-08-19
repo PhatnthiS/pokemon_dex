@@ -11,7 +11,8 @@ data class PokemonDetailResponse(
     val species : PokemonCommonInfo,
     val types: List<PokemonTypeSlot>,
     val stats: List<PokemonStats>,
-    @SerializedName("base_experience") val exp: Int
+    @SerializedName("base_experience") val exp: Int,
+    val abilities: List<PokemonAbility>
 
 )
 
@@ -47,6 +48,11 @@ data class PokemonStats(
 
 data class Stat(
     val name: String
+)
+
+data class PokemonAbility(
+    val ability: PokemonCommonInfo,
+    @SerializedName("is_hidden") val isHidden: Boolean,
 )
 
 data class PokemonCommonInfo(
