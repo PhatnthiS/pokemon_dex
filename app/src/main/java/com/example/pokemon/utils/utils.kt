@@ -6,6 +6,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavController
 import com.example.pokemon.domain.model.PokemonEffectEntry
 import com.example.pokemon.domain.model.PokemonFlavorText
+import com.example.pokemon.domain.model.PokemonName
 import com.lottiefiles.dotlottie.core.compose.ui.DotLottieAnimation
 import com.lottiefiles.dotlottie.core.util.DotLottieSource
 
@@ -34,7 +35,15 @@ fun getSpriteBadgeUrl(id: String): String {
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/$id.png"
 }
 
-fun getEnglishFlavorText(flavorTextList: List<PokemonFlavorText>):String {
+fun getNameByLanguage(nameList: List<PokemonName>,isEnglish : Boolean): String {
+    val language = if (isEnglish) "en" else "roomaji"
+    val name = nameList
+        .firstOrNull { it.language.name == language } ?: nameList.first()
+
+    return name.name
+}
+
+fun getEnglishFlavorText(flavorTextList: List<PokemonFlavorText>): String {
     val text = flavorTextList
         .firstOrNull { it.language.name == "en" }
         ?: flavorTextList.firstOrNull()
@@ -42,22 +51,22 @@ fun getEnglishFlavorText(flavorTextList: List<PokemonFlavorText>):String {
     return text?.text?.replace("\n", " ") ?: ""
 }
 
-@SuppressLint("DefaultLocale")
-fun decimeterToMeter(decimeters: Int): String {
-    val meters = decimeters * 0.1
-    return String.format("%.2f m", meters)
-}
-
-fun getEnglishEffectText(effectEntryList: List<PokemonEffectEntry>,shortVersion: Boolean):String {
+fun getEnglishEffectText(effectEntryList: List<PokemonEffectEntry>, shortVersion: Boolean): String {
     val effectEntry = effectEntryList
         .firstOrNull { it.language.name == "en" }
         ?: effectEntryList.firstOrNull()
 
-    return if (shortVersion){
-       effectEntry?.shortEffect ?: ""
-    }else {
+    return if (shortVersion) {
+        effectEntry?.shortEffect ?: ""
+    } else {
         effectEntry?.effect ?: ""
     }
+}
+
+@SuppressLint("DefaultLocale")
+fun decimeterToMeter(decimeters: Int): String {
+    val meters = decimeters * 0.1
+    return String.format("%.2f m", meters)
 }
 
 @SuppressLint("DefaultLocale")

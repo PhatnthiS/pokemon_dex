@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -38,6 +39,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,12 +63,14 @@ import coil.decode.SvgDecoder
 import com.example.pokemon.domain.model.PokemonAbilities
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
+import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonTypeSlot
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
 import com.example.pokemon.utils.getEnglishFlavorText
 import com.example.pokemon.utils.getEnglishEffectText
+import com.example.pokemon.utils.getNameByLanguage
 import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
 import com.example.pokemon.utils.popBackStackSafely
@@ -78,6 +84,7 @@ fun PokemonDetailScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val pagerState = rememberPagerState(pageCount = { 2 })
+    var showEnglishName by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(pokemonId) {
         viewModel.loadPokemonDetail(pokemonId)
@@ -148,18 +155,16 @@ fun PokemonDetailScreen(
                     }
 
                     // Switch Button
-//                    SwitchButton(
-//                        modifier = Modifier
-//                            .align(Alignment.End)
-//                            .padding(end = 36.dp),
-//                        onClick = {})
+                    SwitchNameButton(onClick = {
+                        showEnglishName = !showEnglishName
+                    }, modifier = Modifier.align(Alignment.End))
 
                     Box(modifier = Modifier.fillMaxSize()) {
-                        Column(
-                        ) {
+                        Column {
                             // Name
                             PokemonNameBanner(
-                                pokemon.name,
+                                specie.name,
+                                showEnglishName,
                                 primaryColor,
                                 secondaryColor,
                             )
@@ -250,8 +255,29 @@ fun BackIconButton(
 
 
 @Composable
+fun SwitchNameButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .padding(end = 24.dp)
+            .offset(y = (-16).dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Refresh,
+            contentDescription = "Toggle Language",
+            tint = Color(0xFF616161)
+        )
+    }
+}
+
+
+@Composable
 fun PokemonNameBanner(
-    name: String,
+    name: List<PokemonName>,
+    isEnglish: Boolean,
     primaryColor: Color,
     secondaryColor: Color
 ) {
@@ -271,7 +297,7 @@ fun PokemonNameBanner(
             .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Text(
-            text = name,
+            text = getNameByLanguage(name, isEnglish),
             style = MaterialTheme.typography.headlineLarge.copy(
                 fontWeight = FontWeight.Bold,
                 shadow = Shadow(

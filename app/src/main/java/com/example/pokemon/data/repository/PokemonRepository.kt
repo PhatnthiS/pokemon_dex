@@ -8,6 +8,7 @@ import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonEffectEntry
 import com.example.pokemon.domain.model.PokemonFlavorText
+import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonStat
 import com.example.pokemon.domain.model.PokemonType
@@ -71,6 +72,15 @@ class PokemonRepository(private val api: PokemonApiService) {
     suspend fun getPokemonSpecies(id: String): PokemonSpecies {
         val speciesResponse = api.getPokemonSpecies(id)
         return PokemonSpecies(
+            name = speciesResponse.names.map { names ->
+                PokemonName(
+                    name = names.name,
+                    language = PokemonCommonInfo(
+                        name = names.language.name,
+                        url = names.language.url
+                    )
+                )
+            },
             flavorText = speciesResponse.flavorText.map { flavorText ->
                 PokemonFlavorText(
                     text = flavorText.text,
