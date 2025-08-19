@@ -10,6 +10,7 @@ data class PokemonSpeciesResponse(
 
 data class FlavorText(
     @SerializedName("flavor_text") val text: String,
+    val language: PokemonCommonInfo
 )
 
 data class Habitat(

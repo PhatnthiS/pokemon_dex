@@ -68,7 +68,15 @@ class PokemonRepository(private val api: PokemonApiService) {
     suspend fun getPokemonSpecies(id: String): PokemonSpecies {
         val speciesResponse = api.getPokemonSpecies(id)
         return PokemonSpecies(
-            flavorText = speciesResponse.flavorText.first().text,
+            flavorText = speciesResponse.flavorText.map { flavorText ->
+                PokemonFlavorText(
+                    text = flavorText.text,
+                    language = PokemonCommonInfo(
+                        name = flavorText.language.name,
+                        url = flavorText.language.url
+                    )
+                )
+            },
             habitat = speciesResponse.habitat?.name
         )
 

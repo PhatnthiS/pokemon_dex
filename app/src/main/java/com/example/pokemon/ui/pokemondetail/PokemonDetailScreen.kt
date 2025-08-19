@@ -62,6 +62,7 @@ import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonTypeSlot
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
+import com.example.pokemon.utils.getEnglishFlavorText
 import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
 import com.example.pokemon.utils.popBackStackSafely
@@ -297,7 +298,7 @@ fun PokemonInfoPage(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = specie.flavorText.replace("\n", ""),
+                text = getEnglishFlavorText(specie.flavorText),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White,
                 modifier = Modifier

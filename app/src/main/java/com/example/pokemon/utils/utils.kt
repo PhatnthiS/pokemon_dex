@@ -32,6 +32,14 @@ fun getSpriteBadgeUrl(id: String): String {
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-viii/sword-shield/$id.png"
 }
 
+fun getEnglishFlavorText(flavorTextList: List<PokemonFlavorText>):String {
+    val text = flavorTextList
+        .firstOrNull { it.language.name == "en" }
+        ?: flavorTextList.firstOrNull()
+
+    return text?.text?.replace("\n", " ") ?: ""
+}
+
 @SuppressLint("DefaultLocale")
 fun decimeterToMeter(decimeters: Int): String {
     val meters = decimeters * 0.1
