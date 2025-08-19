@@ -263,7 +263,7 @@ fun PokemonImage(sprites: PokemonSprites, color: Color) {
                 AsyncImage(
                     model = imageUrl[page],
                     contentDescription = "image",
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
                         .aspectRatio(1f),
