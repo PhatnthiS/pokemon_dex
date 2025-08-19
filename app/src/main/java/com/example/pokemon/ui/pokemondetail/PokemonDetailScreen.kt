@@ -65,13 +65,13 @@ import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
+import com.example.pokemon.domain.model.PokemonSprites
 import com.example.pokemon.domain.model.PokemonTypeSlot
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
-import com.example.pokemon.utils.getEnglishFlavorText
 import com.example.pokemon.utils.getEnglishEffectText
+import com.example.pokemon.utils.getEnglishFlavorText
 import com.example.pokemon.utils.getNameByLanguage
-import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
 import com.example.pokemon.utils.popBackStackSafely
 
@@ -83,7 +83,7 @@ fun PokemonDetailScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val infoPagerState = rememberPagerState(pageCount = { 2 })
     var showEnglishName by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(pokemonId) {
@@ -138,21 +138,9 @@ fun PokemonDetailScreen(
                     verticalArrangement = Arrangement.spacedBy((-48).dp)
                 ) {
                     // Image
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AsyncImage(
-                            model = getSpriteUrl(pokemonId),
-                            contentDescription = pokemon.name,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .fillMaxWidth(0.8f)
-                                .aspectRatio(1f),
-                            imageLoader = ImageLoader.Builder(LocalContext.current)
-                                .components { add(SvgDecoder.Factory()) }.build(),
-                        )
-                    }
+
+                    PokemonImage(pokemon.sprites, secondaryColor)
+
 
                     // Switch Button
                     SwitchNameButton(onClick = {
@@ -188,8 +176,8 @@ fun PokemonDetailScreen(
 
                                 // Column content
                                 HorizontalPager(
-                                    state = pagerState, modifier = Modifier
-                                        .fillMaxSize()
+                                    state = infoPagerState,
+                                    modifier = Modifier.fillMaxSize()
                                 ) { page ->
                                     Box(
                                         modifier = Modifier
@@ -213,14 +201,13 @@ fun PokemonDetailScreen(
                                             }
                                         }
                                     }
-
                                 }
                             }
                         }
                     }
                     PagerIndicator(
-                        pagerState,
-                        pagerState.pageCount,
+                        infoPagerState,
+                        infoPagerState.pageCount,
                         primaryColor,
                         primaryColor.copy(alpha = 0.3f)
                     )
@@ -253,6 +240,44 @@ fun BackIconButton(
     }
 }
 
+@Composable
+fun PokemonImage(sprites: PokemonSprites, color: Color) {
+    val imageUrl = listOfNotNull(
+        sprites.official.imageUrl,
+        sprites.home.imageUrl,
+        sprites.dreamWorld.imageUrl
+    )
+    val imagePagerState = rememberPagerState(pageCount = { imageUrl.size })
+
+    Column {
+        HorizontalPager(
+            state = imagePagerState,
+            modifier = Modifier.fillMaxWidth()
+        ) { page ->
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = imageUrl[page],
+                    contentDescription = "image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .aspectRatio(1f),
+                    imageLoader = ImageLoader.Builder(LocalContext.current)
+                        .components { add(SvgDecoder.Factory()) }.build(),
+                )
+            }
+        }
+        PagerIndicator(
+            imagePagerState,
+            imagePagerState.pageCount,
+            color,
+            color.copy(alpha = 0.3f)
+        )
+    }
+}
 
 @Composable
 fun SwitchNameButton(

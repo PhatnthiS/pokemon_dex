@@ -8,8 +8,10 @@ import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonEffectEntry
 import com.example.pokemon.domain.model.PokemonFlavorText
+import com.example.pokemon.domain.model.PokemonImageUrl
 import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
+import com.example.pokemon.domain.model.PokemonSprites
 import com.example.pokemon.domain.model.PokemonStat
 import com.example.pokemon.domain.model.PokemonType
 import com.example.pokemon.domain.model.PokemonTypeEnum
@@ -39,7 +41,11 @@ class PokemonRepository(private val api: PokemonApiService) {
         val detailResponse = api.getPokemonDetail(id)
         return PokemonDetail(
             name = detailResponse.name.replaceFirstChar { it.uppercase() },
-            imageUrl = detailResponse.sprites.otherSprites.dreamWorld.frontDefault,
+            sprites = PokemonSprites(
+                dreamWorld = PokemonImageUrl(detailResponse.sprites.otherSprites.dreamWorld.frontDefault),
+                home = PokemonImageUrl(detailResponse.sprites.otherSprites.home.frontDefault),
+                official = PokemonImageUrl(detailResponse.sprites.otherSprites.official.frontDefault)
+            ),
             height = detailResponse.height,
             weight = detailResponse.weight,
             species = PokemonCommonInfo(

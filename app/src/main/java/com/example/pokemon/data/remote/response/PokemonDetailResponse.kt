@@ -8,7 +8,7 @@ data class PokemonDetailResponse(
     val sprites: Sprites,
     val height: Int,
     val weight: Int,
-    val species : PokemonCommonInfo,
+    val species: PokemonCommonInfo,
     val types: List<PokemonTypeSlot>,
     val stats: List<PokemonStats>,
     @SerializedName("base_experience") val exp: Int,
@@ -17,15 +17,16 @@ data class PokemonDetailResponse(
 )
 
 data class Sprites(
-    @SerializedName("front_default") val frontDefault: String,
     @SerializedName("other") val otherSprites: OtherSprites
 )
 
 data class OtherSprites(
-    @SerializedName("dream_world") val dreamWorld: DreamWorld
+    @SerializedName("dream_world") val dreamWorld: Image,
+    @SerializedName("home") val home: Image,
+    @SerializedName("official-artwork") val official: Image,
 )
 
-data class DreamWorld(
+data class Image(
     @SerializedName("front_default") val frontDefault: String?
 )
 

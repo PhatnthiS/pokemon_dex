@@ -2,7 +2,7 @@ package com.example.pokemon.domain.model
 
 data class PokemonDetail(
     val name: String,
-    val imageUrl: String?,
+    val sprites: PokemonSprites,
     val height: Int,
     val weight: Int,
     val species: PokemonCommonInfo,
