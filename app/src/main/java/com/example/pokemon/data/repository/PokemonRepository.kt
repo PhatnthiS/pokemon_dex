@@ -2,9 +2,12 @@ package com.example.pokemon.data.repository
 
 import com.example.pokemon.data.remote.PokemonApiService
 import com.example.pokemon.domain.model.Pokemon
+import com.example.pokemon.domain.model.PokemonAbilities
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
+import com.example.pokemon.domain.model.PokemonEffectEntry
+import com.example.pokemon.domain.model.PokemonFlavorText
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonStat
 import com.example.pokemon.domain.model.PokemonType
@@ -78,6 +81,34 @@ class PokemonRepository(private val api: PokemonApiService) {
                 )
             },
             habitat = speciesResponse.habitat?.name
+        )
+
+    }
+
+    suspend fun getPokemonAbilities(id: String): PokemonAbilities {
+        val abilitiesResponse = api.getPokemonAbilities(id)
+        return PokemonAbilities(
+            effectEntries = abilitiesResponse.effectEntries.map { effectEntry ->
+                PokemonEffectEntry(
+                    effect = effectEntry.effect,
+                    language = PokemonCommonInfo(
+                        name = effectEntry.language.name,
+                        url = effectEntry.language.url
+                    ),
+                    shortEffect = effectEntry.shortEffect
+                )
+            },
+            flavorText = abilitiesResponse.flavorText.map { flavorText ->
+                PokemonFlavorText(
+                    text = flavorText.text,
+                    language = PokemonCommonInfo(
+                        name = flavorText.language.name,
+                        url = flavorText.language.url
+                    )
+                )
+            }
+
+
         )
 
     }

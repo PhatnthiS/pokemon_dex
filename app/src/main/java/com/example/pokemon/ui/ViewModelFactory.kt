@@ -2,6 +2,7 @@ package com.example.pokemon.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.domain.usecase.GetPokemonUseCase
@@ -22,11 +23,16 @@ class PokemonListViewModelFactory(
 
 class PokemonDetailViewModelFactory(
     private val getPokemonDetailUseCase: GetPokemonDetailUseCase,
-    private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase
+    private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase,
+    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(PokemonDetailViewModel::class.java)) {
-            return PokemonDetailViewModel(getPokemonDetailUseCase, getPokemonSpeciesUseCase) as T
+            return PokemonDetailViewModel(
+                getPokemonDetailUseCase,
+                getPokemonSpeciesUseCase,
+                getPokemonAbilityUseCase
+            ) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class")

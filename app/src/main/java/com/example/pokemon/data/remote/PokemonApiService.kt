@@ -1,5 +1,6 @@
 package com.example.pokemon.data.remote
 
+import com.example.pokemon.data.remote.response.PokemonAbilitiesResponse
 import com.example.pokemon.data.remote.response.PokemonDetailResponse
 import com.example.pokemon.data.remote.response.PokemonListResponse
 import com.example.pokemon.data.remote.response.PokemonSpeciesResponse
@@ -23,5 +24,10 @@ interface PokemonApiService {
     suspend fun getPokemonSpecies(
         @Path("id") id: String
     ): PokemonSpeciesResponse
+
+    @GET("ability/{id}")
+    suspend fun getPokemonAbilities(
+        @Path("id") id: String
+    ): PokemonAbilitiesResponse
 
 }

@@ -3,6 +3,7 @@ package com.example.pokemon.ui.pokemondetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.utils.getIdFromUrl
@@ -12,7 +13,8 @@ import kotlinx.coroutines.launch
 
 class PokemonDetailViewModel(
     private val getPokemonDetailUseCase: GetPokemonDetailUseCase,
-    private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase
+    private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase,
+    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PokemonDetailUiState>(PokemonDetailUiState.Loading)
@@ -25,8 +27,9 @@ class PokemonDetailViewModel(
             try {
                 val detail = getPokemonDetailUseCase(id)
                 val specie = getPokemonSpeciesUseCase(getIdFromUrl(detail.species.url))
+                val ability = getPokemonAbilityUseCase(getIdFromUrl(detail.species.url))
 
-                _uiState.value = PokemonDetailUiState.Success(detail, specie)
+                _uiState.value = PokemonDetailUiState.Success(detail, specie, ability)
             } catch (e: Exception) {
 
                 showError(e.message)

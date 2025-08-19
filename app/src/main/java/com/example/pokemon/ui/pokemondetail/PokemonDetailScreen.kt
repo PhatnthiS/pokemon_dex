@@ -56,6 +56,7 @@ import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
+import com.example.pokemon.domain.model.PokemonAbilities
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonSpecies
@@ -63,6 +64,7 @@ import com.example.pokemon.domain.model.PokemonTypeSlot
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
 import com.example.pokemon.utils.getEnglishFlavorText
+import com.example.pokemon.utils.getEnglishEffectText
 import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
 import com.example.pokemon.utils.popBackStackSafely
@@ -98,6 +100,7 @@ fun PokemonDetailScreen(
             val successState = uiState as PokemonDetailUiState.Success
             val pokemon = successState.detail
             val specie = successState.specie
+            val ability = successState.ability
 
             val primaryColor = pokemon.types.first().type.typeEnum.color
             val secondaryColor = if (pokemon.types.size > 1) {
@@ -200,6 +203,7 @@ fun PokemonDetailScreen(
                                             1 -> {
                                                 PokemonAbilityPage(
                                                     pokemon.abilities,
+                                                    ability
                                                 )
                                             }
                                         }
@@ -342,11 +346,38 @@ fun PokemonInfoPage(
 @Composable
 fun PokemonAbilityPage(
     abilities: List<PokemonAbility>,
+    abilityDetails: PokemonAbilities
 ) {
     Column(
         modifier = Modifier
             .padding(24.dp)
-    ){
+    ) {
+
+        Text(
+            text = getEnglishFlavorText(abilityDetails.flavorText),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+            modifier = Modifier
+
+                .padding(top = 48.dp)
+        )
+        Text(
+            text = getEnglishEffectText(abilityDetails.effectEntries, false),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+            modifier = Modifier
+
+                .padding(top = 48.dp)
+        )
+        Text(
+            text = getEnglishEffectText(abilityDetails.effectEntries, true),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White,
+            modifier = Modifier
+
+                .padding(top = 48.dp)
+        )
+
         AbilityInfo(abilities)
     }
 }

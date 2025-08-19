@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavController
+import com.example.pokemon.domain.model.PokemonEffectEntry
+import com.example.pokemon.domain.model.PokemonFlavorText
 import com.lottiefiles.dotlottie.core.compose.ui.DotLottieAnimation
 import com.lottiefiles.dotlottie.core.util.DotLottieSource
 
@@ -46,6 +48,18 @@ fun decimeterToMeter(decimeters: Int): String {
     return String.format("%.2f m", meters)
 }
 
+fun getEnglishEffectText(effectEntryList: List<PokemonEffectEntry>,shortVersion: Boolean):String {
+    val effectEntry = effectEntryList
+        .firstOrNull { it.language.name == "en" }
+        ?: effectEntryList.firstOrNull()
+
+    return if (shortVersion){
+       effectEntry?.shortEffect ?: ""
+    }else {
+        effectEntry?.effect ?: ""
+    }
+}
+
 @SuppressLint("DefaultLocale")
 fun hectogramToKg(hectograms: Int): String {
     val kg = hectograms * 0.1
@@ -71,7 +85,11 @@ fun NavController.navigateSafely(safely: Boolean = true, navigate: NavController
     }
 }
 
-fun NavController.popBackStackSafely(safely: Boolean = true, destinationId: Int? = null, inclusive: Boolean = false): Boolean {
+fun NavController.popBackStackSafely(
+    safely: Boolean = true,
+    destinationId: Int? = null,
+    inclusive: Boolean = false
+): Boolean {
     val state = currentBackStackEntry?.lifecycle?.currentState ?: Lifecycle.State.RESUMED
     return if (!safely || state == Lifecycle.State.RESUMED) {
         if (destinationId != null) {

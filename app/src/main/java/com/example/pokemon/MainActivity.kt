@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pokemon.data.remote.RetrofitInstance
 import com.example.pokemon.data.repository.PokemonRepository
+import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.domain.usecase.GetPokemonUseCase
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         val getPokemonUseCase = GetPokemonUseCase(repository)
         val getPokemonDetailUseCase = GetPokemonDetailUseCase(repository)
         val getPokemonSpeciesUseCase = GetPokemonSpeciesUseCase(repository)
+        val getPokemonAbilitiesUseCase = GetPokemonAbilityUseCase(repository)
 
 
 
@@ -42,7 +44,8 @@ class MainActivity : ComponentActivity() {
             val pokemonDetailViewModel: PokemonDetailViewModel = viewModel(
                 factory = PokemonDetailViewModelFactory(
                     getPokemonDetailUseCase,
-                    getPokemonSpeciesUseCase
+                    getPokemonSpeciesUseCase,
+                    getPokemonAbilitiesUseCase
                 )
             )
 
