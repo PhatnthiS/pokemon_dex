@@ -5,6 +5,7 @@ data class PokemonDetail(
     val imageUrl: String?,
     val height: Int,
     val weight: Int,
+    val species: PokemonCommonInfo,
     val types: List<PokemonTypeSlot>,
     val stats: List<PokemonStat>,
     val exp: Int,

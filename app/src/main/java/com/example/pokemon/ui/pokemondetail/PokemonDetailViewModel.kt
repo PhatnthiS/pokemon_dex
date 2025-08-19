@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
+import com.example.pokemon.utils.getIdFromUrl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -23,7 +24,7 @@ class PokemonDetailViewModel(
 
             try {
                 val detail = getPokemonDetailUseCase(id)
-                val specie = getPokemonSpeciesUseCase(id)
+                val specie = getPokemonSpeciesUseCase(getIdFromUrl(detail.species.url))
 
                 _uiState.value = PokemonDetailUiState.Success(detail, specie)
             } catch (e: Exception) {

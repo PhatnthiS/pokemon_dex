@@ -8,6 +8,7 @@ data class PokemonDetailResponse(
     val sprites: Sprites,
     val height: Int,
     val weight: Int,
+    val species : PokemonCommonInfo,
     val types: List<PokemonTypeSlot>,
     val stats: List<PokemonStats>,
     @SerializedName("base_experience") val exp: Int
@@ -46,5 +47,9 @@ data class PokemonStats(
 
 data class Stat(
     val name: String
+)
 
+data class PokemonCommonInfo(
+    val name: String,
+    val url: String,
 )

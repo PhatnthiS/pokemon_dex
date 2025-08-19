@@ -2,6 +2,7 @@ package com.example.pokemon.data.repository
 
 import com.example.pokemon.data.remote.PokemonApiService
 import com.example.pokemon.domain.model.Pokemon
+import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonStat
@@ -36,6 +37,9 @@ class PokemonRepository(private val api: PokemonApiService) {
             imageUrl = detailResponse.sprites.otherSprites.dreamWorld.frontDefault,
             height = detailResponse.height,
             weight = detailResponse.weight,
+            species = PokemonCommonInfo(
+                name = detailResponse.species.name, url = detailResponse.species.url
+            ),
             types = detailResponse.types.map {
                 PokemonTypeSlot(
                     type = PokemonType(
