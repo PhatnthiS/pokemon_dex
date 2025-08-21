@@ -138,14 +138,20 @@ class PokemonRepository(private val api: PokemonApiService) {
                 evoChainResponse.chain.species.name.replaceFirstChar { it.uppercase() },
                 evoChainResponse.chain.species.url
             ),
-            stage2 = PokemonCommonInfo(
-                evoChainResponse.chain.evolvesTo.first().species.name.replaceFirstChar { it.uppercase() },
-                evoChainResponse.chain.evolvesTo.first().species.url
-            ),
-            stage3 = PokemonCommonInfo(
-                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.name.replaceFirstChar { it.uppercase() },
-                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.url
-            ),
+            stage2 = evoChainResponse.chain.evolvesTo.firstOrNull()?.let { stage2 ->
+                PokemonCommonInfo(
+                    name = stage2.species.name.replaceFirstChar { it.uppercase() },
+                    url = stage2.species.url
+                )
+            },
+            stage3 = evoChainResponse.chain.evolvesTo.firstOrNull()?.let { stage2 ->
+                stage2.evolvesTo.firstOrNull()?.let { stage3 ->
+                    PokemonCommonInfo(
+                        name = stage3.species.name.replaceFirstChar { it.uppercase() },
+                        url = stage3.species.url
+                    )
+                }
+            }
         )
     }
 }

@@ -503,25 +503,34 @@ fun PokemonEvolutionPage(
     pokemon: String,
     evolution: PokemonEvolutionChain
 ) {
-    val evoList = listOf(evolution.stage1.name, evolution.stage2.name, evolution.stage3.name)
+    val evoList =
+        listOfNotNull(evolution.stage1.name, evolution.stage2?.name, evolution.stage3?.name)
     var selected by remember {
         mutableStateOf(
-            evoList.find { it == pokemon } ?: evoList.first()
+            evoList.find { pokemon.contains(it) } ?: evoList.first()
         )
     }
 
     Column(
         modifier = Modifier
-            .padding(24.dp)
+            .padding(24.dp),
     ) {
-        EvolutionChainRow(
-            modifier = Modifier.padding(top = 48.dp),
-            stages = evoList,
-            selected = selected,
-            onSelect = { clickedName ->
-                selected = clickedName
-            }
-        )
+        Spacer(Modifier.height(48.dp))
+        if (evoList.size == 1) {
+            Text(
+                text = "This Pokémon has no evolution chain",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+            )
+        } else {
+            EvolutionChainRow(
+                stages = evoList,
+                selected = selected,
+                onSelect = { clickedName ->
+                    selected = clickedName
+                }
+            )
+        }
     }
 }
 
