@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Refresh
@@ -34,6 +35,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -65,6 +68,7 @@ import coil.decode.SvgDecoder
 import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonDetail
+import com.example.pokemon.domain.model.PokemonEvolutionChain
 import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonSprites
@@ -85,7 +89,7 @@ fun PokemonDetailScreen(
 ) {
 
     val uiState by viewModel.uiState.collectAsState()
-    val infoPagerState = rememberPagerState(pageCount = { 2 })
+    val infoPagerState = rememberPagerState(pageCount = { 3 })
     var showEnglishName by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(pokemonId) {
@@ -110,6 +114,7 @@ fun PokemonDetailScreen(
             val pokemon = successState.detail
             val specie = successState.specie
             val ability = successState.ability
+            val evolution = successState.evoChain
 
             val primaryColor = pokemon.types.first().type.typeEnum.color
             val secondaryColor = if (pokemon.types.size > 1) {
@@ -200,6 +205,10 @@ fun PokemonDetailScreen(
                                                     pokemon.abilities,
                                                     ability
                                                 )
+                                            }
+
+                                            2 -> {
+                                                PokemonEvolutionPage(pokemon.name, evolution)
                                             }
                                         }
                                     }
@@ -438,8 +447,9 @@ fun PokemonAbilityPage(
         AbilityInfo(
             abilities = abilities,
             onClick = { name ->
-            selectedAbility = name
-        })
+                selectedAbility = name
+            }
+        )
     }
 }
 
@@ -484,6 +494,106 @@ fun AbilityInfo(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun PokemonEvolutionPage(
+    pokemon: String,
+    evolution: PokemonEvolutionChain
+) {
+    val evoList = listOf(evolution.stage1.name, evolution.stage2.name, evolution.stage3.name)
+    var selected by remember {
+        mutableStateOf(
+            evoList.find { it == pokemon } ?: evoList.first()
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .padding(24.dp)
+    ) {
+        EvolutionChainRow(
+            modifier = Modifier.padding(top = 48.dp),
+            stages = evoList,
+            selected = selected,
+            onSelect = { clickedName ->
+                selected = clickedName
+            }
+        )
+    }
+}
+
+
+@Composable
+fun EvolutionChainRow(
+    modifier: Modifier = Modifier,
+    stages: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit = {}
+) {
+    val items = remember(stages) { stages.filter { it.isNotBlank() }.take(stages.size) }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items.forEachIndexed { index, name ->
+            val isSelected = selected.equals(name, ignoreCase = true)
+            EvolutionStageChip(
+                name = name,
+                selected = isSelected,
+                onClick = { onSelect(name) }
+            )
+
+            if (index != items.lastIndex) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EvolutionStageChip(
+    name: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bg =
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+    val fg =
+        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+
+
+    Surface(
+        color = bg,
+        contentColor = fg,
+        shape = RoundedCornerShape(12.dp),
+        tonalElevation = if (selected) 4.dp else 0.dp,
+        shadowElevation = if (selected) 2.dp else 0.dp,
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
         }
     }
 }

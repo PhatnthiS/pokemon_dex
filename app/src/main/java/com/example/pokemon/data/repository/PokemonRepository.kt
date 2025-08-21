@@ -135,15 +135,15 @@ class PokemonRepository(private val api: PokemonApiService) {
         val evoChainResponse = api.getPokemonEvolutionChain(id)
         return PokemonEvolutionChain(
             stage1 = PokemonCommonInfo(
-                evoChainResponse.chain.species.name,
+                evoChainResponse.chain.species.name.replaceFirstChar { it.uppercase() },
                 evoChainResponse.chain.species.url
             ),
             stage2 = PokemonCommonInfo(
-                evoChainResponse.chain.evolvesTo.first().species.name,
+                evoChainResponse.chain.evolvesTo.first().species.name.replaceFirstChar { it.uppercase() },
                 evoChainResponse.chain.evolvesTo.first().species.url
             ),
             stage3 = PokemonCommonInfo(
-                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.name,
+                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.name.replaceFirstChar { it.uppercase() },
                 evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.url
             ),
         )
