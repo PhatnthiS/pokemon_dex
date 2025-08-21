@@ -5,7 +5,8 @@ import com.google.gson.annotations.SerializedName
 data class PokemonSpeciesResponse(
     val names: List<Names>,
     @SerializedName("flavor_text_entries") val flavorText: List<FlavorText>,
-    val habitat: Habitat?
+    val habitat: Habitat?,
+    @SerializedName("evolution_chain") val evolutionChain : EvolutionChain
 )
 
 data class Names(
@@ -20,5 +21,9 @@ data class FlavorText(
 
 data class Habitat(
     val name: String,
+)
+
+data class EvolutionChain(
+    val url: String,
 )
 

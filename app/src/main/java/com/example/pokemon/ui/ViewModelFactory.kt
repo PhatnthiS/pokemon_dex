@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
+import com.example.pokemon.domain.usecase.GetPokemonEvolutionChainUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.domain.usecase.GetPokemonUseCase
 import com.example.pokemon.ui.pokemondetail.PokemonDetailViewModel
@@ -24,14 +25,16 @@ class PokemonListViewModelFactory(
 class PokemonDetailViewModelFactory(
     private val getPokemonDetailUseCase: GetPokemonDetailUseCase,
     private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase,
-    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase
+    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase,
+    private val getPokemonEvolutionChainUseCase: GetPokemonEvolutionChainUseCase
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(PokemonDetailViewModel::class.java)) {
             return PokemonDetailViewModel(
                 getPokemonDetailUseCase,
                 getPokemonSpeciesUseCase,
-                getPokemonAbilityUseCase
+                getPokemonAbilityUseCase,
+                getPokemonEvolutionChainUseCase
             ) as T
         }
 

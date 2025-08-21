@@ -7,6 +7,7 @@ import com.example.pokemon.domain.model.PokemonAbility
 import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonEffectEntry
+import com.example.pokemon.domain.model.PokemonEvolutionChain
 import com.example.pokemon.domain.model.PokemonFlavorText
 import com.example.pokemon.domain.model.PokemonImageUrl
 import com.example.pokemon.domain.model.PokemonName
@@ -96,7 +97,8 @@ class PokemonRepository(private val api: PokemonApiService) {
                     )
                 )
             },
-            habitat = speciesResponse.habitat?.name
+            habitat = speciesResponse.habitat?.name,
+            evolutionChainUrl = speciesResponse.evolutionChain.url
         )
 
     }
@@ -127,6 +129,23 @@ class PokemonRepository(private val api: PokemonApiService) {
 
 
         )
+    }
 
+    suspend fun getPokemonEvolutionChain(id: String): PokemonEvolutionChain {
+        val evoChainResponse = api.getPokemonEvolutionChain(id)
+        return PokemonEvolutionChain(
+            stage1 = PokemonCommonInfo(
+                evoChainResponse.chain.species.name,
+                evoChainResponse.chain.species.url
+            ),
+            stage2 = PokemonCommonInfo(
+                evoChainResponse.chain.evolvesTo.first().species.name,
+                evoChainResponse.chain.evolvesTo.first().species.url
+            ),
+            stage3 = PokemonCommonInfo(
+                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.name,
+                evoChainResponse.chain.evolvesTo.first().evolvesTo.first().species.url
+            ),
+        )
     }
 }

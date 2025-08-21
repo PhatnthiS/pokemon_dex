@@ -2,6 +2,7 @@ package com.example.pokemon.data.remote
 
 import com.example.pokemon.data.remote.response.PokemonAbilitiesResponse
 import com.example.pokemon.data.remote.response.PokemonDetailResponse
+import com.example.pokemon.data.remote.response.PokemonEvolutionChainResponse
 import com.example.pokemon.data.remote.response.PokemonListResponse
 import com.example.pokemon.data.remote.response.PokemonSpeciesResponse
 import retrofit2.http.GET
@@ -30,4 +31,8 @@ interface PokemonApiService {
         @Path("id") id: String
     ): PokemonAbilitiesResponse
 
+    @GET("evolution-chain/{id}")
+    suspend fun getPokemonEvolutionChain(
+        @Path("id") id: String
+    ): PokemonEvolutionChainResponse
 }

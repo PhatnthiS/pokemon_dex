@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
+import com.example.pokemon.domain.usecase.GetPokemonEvolutionChainUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.utils.getIdFromUrl
 import kotlinx.coroutines.async
@@ -16,7 +17,8 @@ import kotlinx.coroutines.launch
 class PokemonDetailViewModel(
     private val getPokemonDetailUseCase: GetPokemonDetailUseCase,
     private val getPokemonSpeciesUseCase: GetPokemonSpeciesUseCase,
-    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase
+    private val getPokemonAbilityUseCase: GetPokemonAbilityUseCase,
+    private val getPokemonEvolutionChainUseCase: GetPokemonEvolutionChainUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PokemonDetailUiState>(PokemonDetailUiState.Loading)
@@ -35,7 +37,9 @@ class PokemonDetailViewModel(
                     async { getPokemonAbilityUseCase(getIdFromUrl(url)) }
                 }.awaitAll()
 
-                _uiState.value = PokemonDetailUiState.Success(detail, specie, ability)
+                val evoChain = getPokemonEvolutionChainUseCase(getIdFromUrl(specie.evolutionChainUrl))
+
+                _uiState.value = PokemonDetailUiState.Success(detail, specie, ability, evoChain)
             } catch (e: Exception) {
 
                 showError(e.message)

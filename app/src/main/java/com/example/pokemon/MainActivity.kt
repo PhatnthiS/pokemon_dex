@@ -13,6 +13,7 @@ import com.example.pokemon.data.remote.RetrofitInstance
 import com.example.pokemon.data.repository.PokemonRepository
 import com.example.pokemon.domain.usecase.GetPokemonAbilityUseCase
 import com.example.pokemon.domain.usecase.GetPokemonDetailUseCase
+import com.example.pokemon.domain.usecase.GetPokemonEvolutionChainUseCase
 import com.example.pokemon.domain.usecase.GetPokemonSpeciesUseCase
 import com.example.pokemon.domain.usecase.GetPokemonUseCase
 import com.example.pokemon.ui.PokemonDetailViewModelFactory
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
         val getPokemonDetailUseCase = GetPokemonDetailUseCase(repository)
         val getPokemonSpeciesUseCase = GetPokemonSpeciesUseCase(repository)
         val getPokemonAbilitiesUseCase = GetPokemonAbilityUseCase(repository)
+        val getPokemonEvolutionChainUseCase = GetPokemonEvolutionChainUseCase(repository)
 
 
 
@@ -45,7 +47,8 @@ class MainActivity : ComponentActivity() {
                 factory = PokemonDetailViewModelFactory(
                     getPokemonDetailUseCase,
                     getPokemonSpeciesUseCase,
-                    getPokemonAbilitiesUseCase
+                    getPokemonAbilitiesUseCase,
+                    getPokemonEvolutionChainUseCase
                 )
             )
 
