@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -524,9 +525,14 @@ fun PokemonEvolutionPage(
     Column(
         modifier = Modifier
             .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "Evolution Chain",
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = Color.White,
+        )
         if (evoList.size == 1) {
             Text(
                 text = "This Pokémon has no evolution chain",
@@ -543,14 +549,15 @@ fun PokemonEvolutionPage(
             )
             PreviewEvoImage(
                 evoList.find { it.name == selected }?.url,
-                onPokemonClick.takeIf { pokemon != selected }
+                onPokemonClick.takeIf { pokemon != selected },
+                Modifier.align(Alignment.CenterHorizontally)
             )
         }
     }
 }
 
 @Composable
-fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null) {
+fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null, modifier: Modifier) {
     val id = url?.let { getIdFromUrl(it) }
     val isClickable = onPokemonClick != null
 
@@ -559,7 +566,7 @@ fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null) {
             model = getSpriteUrl(it),
             contentDescription = "Preview Image",
             contentScale = ContentScale.FillHeight,
-            modifier = Modifier
+            modifier = modifier
                 .alpha(if (isClickable) 1f else 0.5f)
                 .clickable(
                     enabled = isClickable,
