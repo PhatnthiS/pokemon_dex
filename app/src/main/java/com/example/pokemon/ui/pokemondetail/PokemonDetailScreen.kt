@@ -3,6 +3,7 @@ package com.example.pokemon.ui.pokemondetail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -81,6 +83,7 @@ import com.example.pokemon.utils.getIdFromUrl
 import com.example.pokemon.utils.getNameByLanguage
 import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
+import com.example.pokemon.utils.navigateSafely
 import com.example.pokemon.utils.popBackStackSafely
 
 @Composable
@@ -210,7 +213,12 @@ fun PokemonDetailScreen(
                                             }
 
                                             2 -> {
-                                                PokemonEvolutionPage(pokemon.name, evolution)
+                                                PokemonEvolutionPage(
+                                                    pokemon.name,
+                                                    evolution,
+                                                    onPokemonClick = {
+                                                        navController.navigateSafely { navigate("detail/$it") }
+                                                    })
                                             }
                                         }
                                     }
@@ -503,7 +511,8 @@ fun AbilityInfo(
 @Composable
 fun PokemonEvolutionPage(
     pokemon: String,
-    evolution: PokemonEvolutionChain
+    evolution: PokemonEvolutionChain,
+    onPokemonClick: (String) -> Unit,
 ) {
     val evoList = listOfNotNull(evolution.stage1, evolution.stage2, evolution.stage3)
     var selected by remember {
@@ -534,19 +543,31 @@ fun PokemonEvolutionPage(
             )
             PreviewEvoImage(
                 evoList.find { it.name == selected }?.url,
+                onPokemonClick.takeIf { pokemon != selected }
             )
         }
     }
 }
 
 @Composable
-fun PreviewEvoImage(url: String?) {
+fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null) {
     val id = url?.let { getIdFromUrl(it) }
+    val isClickable = onPokemonClick != null
+
     id?.let {
         AsyncImage(
             model = getSpriteUrl(it),
             contentDescription = "Preview Image",
             contentScale = ContentScale.FillHeight,
+            modifier = Modifier
+                .alpha(if (isClickable) 1f else 0.5f)
+                .clickable(
+                    enabled = isClickable,
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    onPokemonClick?.invoke(id)
+                }
         )
     }
 }
