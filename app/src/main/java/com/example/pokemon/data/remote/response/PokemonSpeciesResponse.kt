@@ -6,7 +6,8 @@ data class PokemonSpeciesResponse(
     val names: List<Names>,
     @SerializedName("flavor_text_entries") val flavorText: List<FlavorText>,
     val habitat: Habitat?,
-    @SerializedName("evolution_chain") val evolutionChain : EvolutionChain
+    @SerializedName("evolution_chain") val evolutionChain : EvolutionChain,
+    val varieties : List<Varieties>
 )
 
 data class Names(
@@ -25,5 +26,10 @@ data class Habitat(
 
 data class EvolutionChain(
     val url: String,
+)
+
+data class Varieties(
+    @SerializedName("is_default") val isDefault: Boolean,
+    val pokemon: PokemonCommonInfo,
 )
 

@@ -17,6 +17,7 @@ import com.example.pokemon.domain.model.PokemonStat
 import com.example.pokemon.domain.model.PokemonType
 import com.example.pokemon.domain.model.PokemonTypeEnum
 import com.example.pokemon.domain.model.PokemonTypeSlot
+import com.example.pokemon.domain.model.PokemonVarieties
 import com.example.pokemon.utils.baseHyphenNames
 import com.example.pokemon.utils.getDisplayStat
 import com.example.pokemon.utils.getIdFromUrl
@@ -101,9 +102,17 @@ class PokemonRepository(private val api: PokemonApiService) {
                 )
             },
             habitat = speciesResponse.habitat?.name,
-            evolutionChainUrl = speciesResponse.evolutionChain.url
+            evolutionChainUrl = speciesResponse.evolutionChain.url,
+            varieties = speciesResponse.varieties.map { variety ->
+                PokemonVarieties(
+                    isDefault = variety.isDefault,
+                    pokemon = PokemonCommonInfo(
+                        name = variety.pokemon.name,
+                        url = variety.pokemon.url
+                    )
+                )
+            },
         )
-
     }
 
     suspend fun getPokemonAbilities(id: String): PokemonAbilityDetails {
