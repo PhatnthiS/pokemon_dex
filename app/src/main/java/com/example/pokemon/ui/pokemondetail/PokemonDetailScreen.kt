@@ -77,7 +77,9 @@ import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
 import com.example.pokemon.utils.getEnglishEffectText
 import com.example.pokemon.utils.getEnglishFlavorText
+import com.example.pokemon.utils.getIdFromUrl
 import com.example.pokemon.utils.getNameByLanguage
+import com.example.pokemon.utils.getSpriteUrl
 import com.example.pokemon.utils.hectogramToKg
 import com.example.pokemon.utils.popBackStackSafely
 
@@ -503,17 +505,17 @@ fun PokemonEvolutionPage(
     pokemon: String,
     evolution: PokemonEvolutionChain
 ) {
-    val evoList =
-        listOfNotNull(evolution.stage1.name, evolution.stage2?.name, evolution.stage3?.name)
+    val evoList = listOfNotNull(evolution.stage1, evolution.stage2, evolution.stage3)
     var selected by remember {
         mutableStateOf(
-            evoList.find { pokemon.contains(it) } ?: evoList.first()
+            evoList.find { it.name.contains(pokemon) }?.name ?: evoList.first().name
         )
     }
 
     Column(
         modifier = Modifier
             .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(48.dp))
         if (evoList.size == 1) {
@@ -524,13 +526,28 @@ fun PokemonEvolutionPage(
             )
         } else {
             EvolutionChainRow(
-                stages = evoList,
+                stages = evoList.map { i -> i.name },
                 selected = selected,
                 onSelect = { clickedName ->
                     selected = clickedName
                 }
             )
+            PreviewEvoImage(
+                evoList.find { it.name == selected }?.url,
+            )
         }
+    }
+}
+
+@Composable
+fun PreviewEvoImage(url: String?) {
+    val id = url?.let { getIdFromUrl(it) }
+    id?.let {
+        AsyncImage(
+            model = getSpriteUrl(it),
+            contentDescription = "Preview Image",
+            contentScale = ContentScale.FillHeight,
+        )
     }
 }
 
