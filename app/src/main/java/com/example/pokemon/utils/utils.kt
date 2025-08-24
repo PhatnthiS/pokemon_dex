@@ -111,3 +111,10 @@ fun NavController.popBackStackSafely(
     }
 }
 
+val baseHyphenNames = setOf(
+    "ho-oh", "porygon-z", "jangmo-o", "hakamo-o", "kommo-o",
+    "ting-lu", "chien-pao", "wo-chien", "chi-yu",
+    "farfetch'd", "mr-mime", "mime-jr","mr-rime", "porygon-2", "type: null",
+    "nidoran-f", "nidoran-m"
+)
+

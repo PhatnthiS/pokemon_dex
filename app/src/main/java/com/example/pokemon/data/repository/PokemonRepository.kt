@@ -17,6 +17,7 @@ import com.example.pokemon.domain.model.PokemonStat
 import com.example.pokemon.domain.model.PokemonType
 import com.example.pokemon.domain.model.PokemonTypeEnum
 import com.example.pokemon.domain.model.PokemonTypeSlot
+import com.example.pokemon.utils.baseHyphenNames
 import com.example.pokemon.utils.getDisplayStat
 import com.example.pokemon.utils.getIdFromUrl
 import com.example.pokemon.utils.getSpriteBadgeUrl
@@ -27,7 +28,9 @@ class PokemonRepository(private val api: PokemonApiService) {
 
     suspend fun getPokemonList(): List<Pokemon> {
         val listResponse = api.getPokemonList()
-        return listResponse.results.map { result ->
+        return listResponse.results.filter { pokemon ->
+            !pokemon.name.contains("-") || pokemon.name in baseHyphenNames
+        }.map { result ->
             val id = getIdFromUrl(result.url)
             Pokemon(
                 id = id,
