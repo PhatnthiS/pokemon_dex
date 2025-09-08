@@ -7,6 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,12 +72,14 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonAbility
+import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonEvolutionChain
 import com.example.pokemon.domain.model.PokemonName
 import com.example.pokemon.domain.model.PokemonSpecies
 import com.example.pokemon.domain.model.PokemonSprites
 import com.example.pokemon.domain.model.PokemonTypeSlot
+import com.example.pokemon.domain.model.PokemonVarieties
 import com.example.pokemon.utils.PokemonLoading
 import com.example.pokemon.utils.decimeterToMeter
 import com.example.pokemon.utils.getEnglishEffectText
@@ -513,6 +517,7 @@ fun AbilityInfo(
 fun PokemonEvolutionPage(
     pokemon: String,
     evolution: PokemonEvolutionChain,
+    varieties: List<PokemonVarieties>,
     onPokemonClick: (String) -> Unit,
 ) {
     val evoList = listOfNotNull(evolution.stage1, evolution.stage2, evolution.stage3)
@@ -541,23 +546,24 @@ fun PokemonEvolutionPage(
             )
         } else {
             EvolutionChainRow(
-                stages = evoList.map { i -> i.name },
+                evoList = evoList,
                 selected = selected,
                 onSelect = { clickedName ->
                     selected = clickedName
-                }
-            )
-            PreviewEvoImage(
-                evoList.find { it.name == selected }?.url,
-                onPokemonClick.takeIf { pokemon != selected },
-                Modifier.align(Alignment.CenterHorizontally)
+                },
+                varieties = varieties,
+                pokemon = pokemon
             )
         }
     }
 }
 
 @Composable
-fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null, modifier: Modifier) {
+fun PreviewEvoImage(
+    url: String?,
+    onPokemonClick: ((String) -> Unit)? = null,
+    modifier: Modifier
+) {
     val id = url?.let { getIdFromUrl(it) }
     val isClickable = onPokemonClick != null
 
@@ -579,37 +585,92 @@ fun PreviewEvoImage(url: String?, onPokemonClick: ((String) -> Unit)? = null, mo
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun VarietiesRow(
+    varieties: List<PokemonVarieties>,
+    selected: String?,
+    onSelect: (String) -> Unit = {}
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        varieties.forEach { variety ->
+            val isSelected = selected.equals(variety.pokemon.name, ignoreCase = true)
+            Log.d("DDD", "name = ${variety.pokemon.name}")
+            Log.d("DDD", "selected = $isSelected}")
+
+            EvolutionStageChip(
+                name = variety.pokemon.name,
+                selected = isSelected,
+                onClick = { onSelect(variety.pokemon.name) }
+            )
+        }
+    }
+}
+
 
 @Composable
 fun EvolutionChainRow(
     modifier: Modifier = Modifier,
-    stages: List<String>,
+    evoList: List<PokemonCommonInfo>,
     selected: String,
+    varieties: List<PokemonVarieties>,
+    pokemon: String,
     onSelect: (String) -> Unit = {}
 ) {
-    val items = remember(stages) { stages.filter { it.isNotBlank() }.take(stages.size) }
+    val stages = remember(evoList) { evoList.mapNotNull {list -> list.name.takeIf { it.isNotBlank() } } }
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+    var selectedVariety by rememberSaveable(varieties) {
+        mutableStateOf(varieties.firstOrNull()?.pokemon?.name.orEmpty())
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        items.forEachIndexed { index, name ->
-            val isSelected = selected.equals(name, ignoreCase = true)
-            EvolutionStageChip(
-                name = name,
-                selected = isSelected,
-                onClick = { onSelect(name) }
-            )
+        Row {
+            stages.forEachIndexed { index, name ->
+                val isSelected = selected.equals(name, ignoreCase = true)
 
-            if (index != items.lastIndex) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                EvolutionStageChip(
+                    name = name,
+                    selected = isSelected,
+                    onClick = { onSelect(name) }
                 )
+
+                if (index != stages.lastIndex) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
+        }
+
+        val imageUrl = remember(selected, selectedVariety, evoList, varieties) {
+            if (pokemon == selected) {
+                varieties.find { it.pokemon.name == selectedVariety }?.pokemon?.url
+            } else {
+                evoList.find { it.name == selected }?.url
+            }
+        }
+
+        PreviewEvoImage(
+            url = imageUrl,
+            onPokemonClick = onSelect.takeIf { pokemon != selected },
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+
+        if (pokemon == selected) {
+            VarietiesRow(
+                varieties = varieties,
+                selected = selectedVariety,
+                onSelect = { clicked ->
+                    selectedVariety = clicked
+                }
+            )
         }
     }
 }
