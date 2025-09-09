@@ -221,6 +221,7 @@ fun PokemonDetailScreen(
                                                 PokemonEvolutionPage(
                                                     pokemon.name,
                                                     evolution,
+                                                    specie.varieties.filter { !it.isDefault },
                                                     onPokemonClick = {
                                                         navController.navigateSafely { navigate("detail/$it") }
                                                     })
