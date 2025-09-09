@@ -234,7 +234,7 @@ fun PokemonDetailScreen(
                     }
                     PagerIndicator(
                         infoPagerState,
-                        infoPagerState.pageCount,
+                        3,
                         primaryColor,
                         primaryColor.copy(alpha = 0.3f)
                     )
