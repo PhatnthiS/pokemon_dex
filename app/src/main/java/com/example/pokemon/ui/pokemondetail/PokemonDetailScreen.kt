@@ -7,8 +7,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,10 +36,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,7 +48,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -62,7 +57,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -70,8 +64,8 @@ import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
-import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonAbility
+import com.example.pokemon.domain.model.PokemonAbilityDetails
 import com.example.pokemon.domain.model.PokemonCommonInfo
 import com.example.pokemon.domain.model.PokemonDetail
 import com.example.pokemon.domain.model.PokemonEvolutionChain
@@ -224,7 +218,8 @@ fun PokemonDetailScreen(
                                                     specie.varieties.filter { !it.isDefault },
                                                     onPokemonClick = {
                                                         navController.navigateSafely { navigate("detail/$it") }
-                                                    })
+                                                    }
+                                                )
                                             }
                                         }
                                     }
@@ -522,11 +517,6 @@ fun PokemonEvolutionPage(
     onPokemonClick: (String) -> Unit,
 ) {
     val evoList = listOfNotNull(evolution.stage1, evolution.stage2, evolution.stage3)
-    var selected by remember {
-        mutableStateOf(
-            evoList.find { it.name.contains(pokemon) }?.name ?: evoList.first().name
-        )
-    }
 
     Column(
         modifier = Modifier
@@ -548,172 +538,127 @@ fun PokemonEvolutionPage(
         } else {
             EvolutionChainRow(
                 evoList = evoList,
-                selected = selected,
-                onSelect = { clickedName ->
-                    selected = clickedName
-                },
-                varieties = varieties,
-                pokemon = pokemon
+                selected = pokemon,
+                onSelect = onPokemonClick,
             )
+        }
+        Text(
+            text = "Varieties",
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = Color.White,
+        )
+        if (varieties.isEmpty()) {
+            Text(
+                text = "This Pokémon has no varieties",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+            )
+        } else {
+            VarietiesPreview(varieties)
         }
     }
 }
 
 @Composable
-fun PreviewEvoImage(
+fun EvolutionChainRow(
+    evoList: List<PokemonCommonInfo>,
+    selected: String,
+    onSelect: (String) -> Unit = {}
+) {
+    val stages =
+        remember(evoList) { evoList.mapNotNull { list -> list.name.takeIf { it.isNotBlank() } } }
+
+    Row {
+        evoList.forEachIndexed { index, pokemon ->
+            val isSelected = selected.equals(pokemon.name, ignoreCase = true)
+
+            PreviewImage(pokemon.url, pokemon.name,
+                onPokemonClick = {
+                    if (!isSelected) {
+                        onSelect(it)
+                    }
+                })
+
+            if (index != stages.lastIndex) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .align(Alignment.CenterVertically),
+                    tint = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun VarietiesPreview(
+    varieties: List<PokemonVarieties>,
+) {
+    val chunked = varieties.chunked(3)
+    chunked.forEach { rowItems ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceAround
+        ) {
+            rowItems.forEach { variety ->
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PreviewImage(
+                        url = variety.pokemon.url,
+                        name = variety.pokemon.name.replace("-", " ")
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun PreviewImage(
     url: String?,
+    name: String,
     onPokemonClick: ((String) -> Unit)? = null,
-    modifier: Modifier
 ) {
     val id = url?.let { getIdFromUrl(it) }
     val isClickable = onPokemonClick != null
 
-    id?.let {
+    Column(
+        modifier = Modifier.padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         AsyncImage(
-            model = getSpriteUrl(it),
-            contentDescription = "Preview Image",
-            contentScale = ContentScale.FillHeight,
-            modifier = modifier
-                .alpha(if (isClickable) 1f else 0.5f)
+            model = id?.let { getSpriteUrl(it) },
+            contentDescription = "Preview",
+            modifier = Modifier
+                .size(80.dp)
                 .clickable(
                     enabled = isClickable,
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 ) {
-                    onPokemonClick?.invoke(id)
-                }
+                    id?.let { onPokemonClick?.invoke(it) }
+                },
+
+            imageLoader = ImageLoader.Builder(LocalContext.current)
+                .components { add(SvgDecoder.Factory()) }
+                .build(),
+        )
+        Text(
+            name,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            textAlign = TextAlign.Center,
+            color = Color.White,
         )
     }
 }
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun VarietiesRow(
-    varieties: List<PokemonVarieties>,
-    selected: String?,
-    onSelect: (String) -> Unit = {}
-) {
-    FlowRow(
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        varieties.forEach { variety ->
-            val isSelected = selected.equals(variety.pokemon.name, ignoreCase = true)
-            Log.d("DDD", "name = ${variety.pokemon.name}")
-            Log.d("DDD", "selected = $isSelected}")
-
-            EvolutionStageChip(
-                name = variety.pokemon.name,
-                selected = isSelected,
-                onClick = { onSelect(variety.pokemon.name) }
-            )
-        }
-    }
-}
-
-
-@Composable
-fun EvolutionChainRow(
-    modifier: Modifier = Modifier,
-    evoList: List<PokemonCommonInfo>,
-    selected: String,
-    varieties: List<PokemonVarieties>,
-    pokemon: String,
-    onSelect: (String) -> Unit = {}
-) {
-    val stages = remember(evoList) { evoList.mapNotNull {list -> list.name.takeIf { it.isNotBlank() } } }
-
-    var selectedVariety by rememberSaveable(varieties) {
-        mutableStateOf(varieties.firstOrNull()?.pokemon?.name.orEmpty())
-    }
-
-    Column(
-        modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row {
-            stages.forEachIndexed { index, name ->
-                val isSelected = selected.equals(name, ignoreCase = true)
-
-                EvolutionStageChip(
-                    name = name,
-                    selected = isSelected,
-                    onClick = { onSelect(name) }
-                )
-
-                if (index != stages.lastIndex) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        val imageUrl = remember(selected, selectedVariety, evoList, varieties) {
-            if (pokemon == selected) {
-                varieties.find { it.pokemon.name == selectedVariety }?.pokemon?.url
-            } else {
-                evoList.find { it.name == selected }?.url
-            }
-        }
-
-        PreviewEvoImage(
-            url = imageUrl,
-            onPokemonClick = onSelect.takeIf { pokemon != selected },
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-
-        if (pokemon == selected) {
-            VarietiesRow(
-                varieties = varieties,
-                selected = selectedVariety,
-                onSelect = { clicked ->
-                    selectedVariety = clicked
-                }
-            )
-        }
-    }
-}
-
-@Composable
-private fun EvolutionStageChip(
-    name: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val bg =
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    val fg =
-        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-
-
-    Surface(
-        color = bg,
-        contentColor = fg,
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = if (selected) 4.dp else 0.dp,
-        shadowElevation = if (selected) 2.dp else 0.dp,
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = name,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-            )
-        }
-    }
-}
-
 
 @Composable
 fun PagerIndicator(

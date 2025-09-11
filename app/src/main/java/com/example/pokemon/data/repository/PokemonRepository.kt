@@ -107,7 +107,8 @@ class PokemonRepository(private val api: PokemonApiService) {
                 PokemonVarieties(
                     isDefault = variety.isDefault,
                     pokemon = PokemonCommonInfo(
-                        name = variety.pokemon.name,
+                        name = variety.pokemon.name.split("-")
+                            .joinToString("-") { name -> name.replaceFirstChar { it.uppercase() } },
                         url = variety.pokemon.url
                     )
                 )
