@@ -1,5 +1,6 @@
 package com.example.pokemon.ui.pokemondetail
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,7 +92,6 @@ fun PokemonDetailScreen(
     viewModel: PokemonDetailViewModel,
     pokemonId: String,
 ) {
-
     val uiState by viewModel.uiState.collectAsState()
     val infoPagerState = rememberPagerState(pageCount = { 3 })
     var showEnglishName by rememberSaveable { mutableStateOf(true) }
@@ -152,7 +152,6 @@ fun PokemonDetailScreen(
 
                     PokemonImage(pokemon.sprites, secondaryColor)
 
-
                     // Switch Button
                     SwitchNameButton(onClick = {
                         showEnglishName = !showEnglishName
@@ -200,14 +199,15 @@ fun PokemonDetailScreen(
                                                 PokemonInfoPage(
                                                     pokemon = pokemon,
                                                     specie = specie,
-                                                    primaryColor = primaryColor
+                                                    primaryColor
                                                 )
                                             }
 
                                             1 -> {
                                                 PokemonAbilityPage(
                                                     pokemon.abilities,
-                                                    ability
+                                                    ability,
+                                                    primaryColor
                                                 )
                                             }
 
@@ -320,7 +320,6 @@ fun SwitchNameButton(
     }
 }
 
-
 @Composable
 fun PokemonNameBanner(
     name: List<PokemonName>,
@@ -415,48 +414,35 @@ fun PokemonInfoPage(
     }
 }
 
-
 @Composable
 fun PokemonAbilityPage(
     abilities: List<PokemonAbility>,
     abilityDetails: List<PokemonAbilityDetails>,
+    color: Color
 ) {
     var selectedAbility by remember { mutableStateOf(abilities.first().ability.name) }
     val selectedAbilityDetail =
         abilityDetails.find { it.name == selectedAbility } ?: abilityDetails.first()
 
     Column(
-        modifier = Modifier
-            .padding(24.dp)
+        modifier = Modifier.padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-
+        Spacer(Modifier.height(12.dp))
         Text(
-            text = getEnglishFlavorText(selectedAbilityDetail.flavorText),
-            style = MaterialTheme.typography.bodyMedium,
+            text = "Abilities",
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = Color.White,
-            modifier = Modifier
-
-                .padding(top = 48.dp)
         )
-        Text(
-            text = getEnglishEffectText(selectedAbilityDetail.effectEntries, false),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
-            modifier = Modifier
-
-                .padding(top = 48.dp)
-        )
-        Text(
-            text = getEnglishEffectText(selectedAbilityDetail.effectEntries, true),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
-            modifier = Modifier
-
-                .padding(top = 48.dp)
-        )
-
         AbilityInfo(
             abilities = abilities,
+            selectedAbility = selectedAbility,
+            abilityFlavorText = getEnglishFlavorText(selectedAbilityDetail.flavorText),
+            abilityEffectEntry = getEnglishEffectText(
+                selectedAbilityDetail.effectEntries,
+                false
+            ),
+            color = color,
             onClick = { name ->
                 selectedAbility = name
             }
@@ -467,44 +453,97 @@ fun PokemonAbilityPage(
 @Composable
 fun AbilityInfo(
     onClick: (String) -> Unit,
-    abilities: List<PokemonAbility>
+    abilities: List<PokemonAbility>,
+    selectedAbility: String,
+    abilityFlavorText: String,
+    abilityEffectEntry: String,
+    color: Color
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        abilities.forEach { (info, isHidden) ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            abilities.forEach { (info, isHidden) ->
+                val isSelected = info.name.equals(selectedAbility, ignoreCase = true)
+                val backgroundColor = when {
+                    isHidden -> Color.Black.copy(alpha = 0.2f)
+                    else -> color.copy(alpha = 0.3f)
+                }
+                val border = when {
+                    isSelected -> BorderStroke(2.dp, color)
+                    else -> null
+                }
+                val textAlpha = if (isHidden) 0.5f else 1f
 
-            val activeColor = Color(0xFF81D4FA) // Blue for normal
-            val disabledColor = Color(0xFFB0BEC5) // Grey for hidden/disabled
-
-            val backgroundColor = if (isHidden) disabledColor else activeColor
-            val textAlpha = if (isHidden) 0.5f else 1f
-
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(backgroundColor)
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .clickable { onClick(info.name) }
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = if (isHidden) "Hidden (Locked)" else "Ability",
-                        fontSize = 12.sp,
-                        color = Color.White.copy(alpha = textAlpha)
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = info.name.replaceFirstChar { it.uppercase() },
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White.copy(alpha = textAlpha)
-                    )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(backgroundColor)
+                        .then(
+                            if (border != null) Modifier.border(
+                                border,
+                                RoundedCornerShape(16.dp)
+                            ) else Modifier
+                        )
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {
+                            onClick(info.name)
+                        },
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (isHidden) "Hidden (Locked)" else "Ability",
+                            fontSize = 12.sp,
+                            color = Color.White.copy(alpha = textAlpha)
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = info.name.replaceFirstChar { it.uppercase() },
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White.copy(alpha = textAlpha)
+                        )
+                    }
                 }
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(color.copy(alpha = 0.3f))
+                .border(
+                    2.dp, color,
+                    RoundedCornerShape(16.dp)
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = abilityFlavorText,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = Color.White,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.Transparent)
+                .border(2.dp, color,
+                    RoundedCornerShape(16.dp)
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = abilityEffectEntry,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+            )
         }
     }
 }
@@ -728,7 +767,6 @@ fun PokemonTypeInfo(
     }
 }
 
-
 @Composable
 fun PokemonInfoRow(
     height: Int,
@@ -775,7 +813,6 @@ fun PokemonInfoRow(
     }
 }
 
-
 @Composable
 fun InfoColumn(
     title: String,
@@ -797,7 +834,6 @@ fun InfoColumn(
         )
     }
 }
-
 
 @Composable
 fun StatRow(
