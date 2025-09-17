@@ -43,14 +43,6 @@ class MainActivity : ComponentActivity() {
             val pokemonListViewModel: PokemonListViewModel = viewModel(
                 factory = PokemonListViewModelFactory(getPokemonUseCase)
             )
-            val pokemonDetailViewModel: PokemonDetailViewModel = viewModel(
-                factory = PokemonDetailViewModelFactory(
-                    getPokemonDetailUseCase,
-                    getPokemonSpeciesUseCase,
-                    getPokemonAbilitiesUseCase,
-                    getPokemonEvolutionChainUseCase
-                )
-            )
 
             NavHost(navController, startDestination = "list") {
                 composable("list") {
@@ -64,6 +56,15 @@ class MainActivity : ComponentActivity() {
                     arguments = listOf(navArgument("pokemonId") { type = NavType.StringType })
                 ) { backStackEntry ->
                     val pokemonId = backStackEntry.arguments?.getString("pokemonId") ?: ""
+                    val pokemonDetailViewModel: PokemonDetailViewModel = viewModel(
+                        key = pokemonId,
+                        factory = PokemonDetailViewModelFactory(
+                            getPokemonDetailUseCase,
+                            getPokemonSpeciesUseCase,
+                            getPokemonAbilitiesUseCase,
+                            getPokemonEvolutionChainUseCase
+                        )
+                    )
                     PokemonDetailScreen(navController, pokemonDetailViewModel, pokemonId)
                 }
 

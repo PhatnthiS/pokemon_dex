@@ -24,7 +24,11 @@ class PokemonDetailViewModel(
     private val _uiState = MutableStateFlow<PokemonDetailUiState>(PokemonDetailUiState.Loading)
     val uiState: StateFlow<PokemonDetailUiState> = _uiState
 
+    private val loadedPokemonIds = mutableSetOf<String>()
     fun loadPokemonDetail(id: String) {
+        if (loadedPokemonIds.contains(id)) return
+        loadedPokemonIds.add(id)
+
         viewModelScope.launch {
             _uiState.value = PokemonDetailUiState.Loading
 
